@@ -1,0 +1,30 @@
+{
+  "hotkeys": [
+    {
+      "keys": "Ctrl+Alt+F10",
+      "action": "switch",
+      "monitor": "DISPLAY1",
+      "input": "HDMI2",
+      "description": "Switch DISPLAY1 to HDMI 2 (game console)"
+    },
+    {
+      "keys": "Ctrl+Alt+F9",
+      "action": "switch",
+      "monitor": "DISPLAY1",
+      "input": "DisplayPort1",
+      "description": "Switch DISPLAY1 to DisplayPort 1 (PC)"
+    },
+    {
+      "keys": "Ctrl+Alt+F8",
+      "action": "toggle",
+      "monitor": "DISPLAY1",
+      "inputs": ["DisplayPort1", "HDMI2"],
+      "description": "Toggle DISPLAY1 between PC and game console"
+    },
+    {
+      "keys": "Ctrl+Alt+F12",
+      "action": "quit",
+      "description": "Stop the hotkey daemon"
+    }
+  ]
+}
