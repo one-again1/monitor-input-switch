@@ -144,7 +144,15 @@ switch ($Command) {
 
     'daemon' {
         try {
-            $monitors = [DdcSwitch.Ddc]::Refresh()
+            $monitors = @()
+            for ($attempt = 0; $attempt -lt 40; $attempt++) {
+                $monitors = [DdcSwitch.Ddc]::Refresh()
+                if ($monitors.Length -gt 0) { break }
+                Start-Sleep -Milliseconds 250
+            }
+            if ($monitors.Length -eq 0) {
+                throw 'No active DDC/CI monitor was found after waiting 10 seconds.'
+            }
             $bindings = @(Read-DdcHotkeyConfig -Path $Config -Monitors $monitors)
             if ($bindings.Count -eq 0) { throw "Config '$Config' contains no hotkeys." }
             $typed = [DdcSwitch.HotkeyBinding[]]$bindings

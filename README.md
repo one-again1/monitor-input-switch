@@ -132,7 +132,13 @@ Modifiers: `Ctrl`/`Control`, `Alt`, `Shift`, `Win`/`Windows`; at least one is re
 
 At startup the daemon checks every binding against the monitor's reported inputs and refuses invalid entries with a clear message. Registration failures (for example, a hotkey already in use by another program) are logged.
 
-To start it automatically with Windows, press `Win+R`, enter `shell:startup`, and put a shortcut to `Start-MonitorHotkey.vbs` in that folder. There is no installer and no registry change.
+To start it automatically when you sign in, run the included helper:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\Install-MonitorHotkeyAutostart.ps1
+```
+
+It creates a shortcut named `Monitor Input Hotkeys.lnk` in the current user's Startup folder. To remove it, run the same script with `-Remove`. Alternatively, press `Win+R`, enter `shell:startup`, and put a shortcut to `Start-MonitorHotkey.vbs` there yourself. The launcher waits 2 seconds for the GPU driver and monitor DDC endpoint, and the daemon retries monitor discovery for up to 10 seconds if the display is not ready yet. There is no installer service and no registry change.
 
 ## How it works
 

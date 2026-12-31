@@ -377,6 +377,9 @@ namespace DdcSwitch
         [DllImport("user32.dll", SetLastError = true)]
         private static extern int GetMessage(out MSG lpMsg, IntPtr hWnd, uint wMsgFilterMin, uint wMsgFilterMax);
 
+        [DllImport("kernel32.dll")]
+        private static extern uint GetCurrentThreadId();
+
         private const int WM_HOTKEY = 0x0312;
         private static bool logging = false;
         private static string logFile = null;
@@ -412,7 +415,12 @@ namespace DdcSwitch
             logFile = logPath;
             logging = !string.IsNullOrWhiteSpace(logPath);
             Ddc.Refresh();
-            Log("DAEMON START; bindings=" + bindings.Length);
+            for (int attempt = 0; attempt < 40 && Ddc.Current().Length == 0; attempt++)
+            {
+                System.Threading.Thread.Sleep(250);
+                Ddc.Refresh();
+            }
+            Log("DAEMON START; bindings=" + bindings.Length + "; thread=" + GetCurrentThreadId() + "; monitors=" + Ddc.Current().Length);
 
             bool[] registered = new bool[bindings.Length];
             int registeredCount = 0;
@@ -494,6 +502,19 @@ namespace DdcSwitch
                 }
 
                 WriteResult result = Ddc.WriteVcp(binding.Monitor, 0x60, target);
+                if (!result.Ok)
+                {
+                    int firstError = result.Error;
+                    Ddc.Refresh();
+                    if (Ddc.Current().Length > binding.Monitor)
+                    {
+                        result = Ddc.WriteVcp(binding.Monitor, 0x60, target);
+                    }
+                    if (result.Ok)
+                    {
+                        Log("Retried DDC write after re-enumerating monitors (first error " + firstError + ").");
+                    }
+                }
                 if (result.Ok)
                 {
                     tracked[binding.Monitor] = target;

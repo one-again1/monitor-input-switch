@@ -131,7 +131,13 @@ MCCS 2.x 的标准名如下，`switch` 和配置文件通用：
 
 守护进程启动时会逐个对照显示器上报的值校验绑定，配置错误会给出明确提示；被其他程序占用的热键会在日志中标记注册失败。
 
-想随 Windows 自启：按 `Win+R` 输入 `shell:startup`，把 `Start-MonitorHotkey.vbs` 的快捷方式放进该文件夹即可，无需安装程序或改注册表。
+想随 Windows 登录自启，可运行仓库里附带的脚本：
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\Install-MonitorHotkeyAutostart.ps1
+```
+
+它会在当前用户的 Startup 文件夹创建名为 `Monitor Input Hotkeys.lnk` 的快捷方式；加 `-Remove` 再运行一次即可移除。也可以按 `Win+R` 输入 `shell:startup`，手动把 `Start-MonitorHotkey.vbs` 的快捷方式放进去。启动器会先等待 2 秒，让显卡驱动和显示器 DDC 端就绪；守护进程在显示器未就绪时还会最多重试发现 10 秒。无需安装系统服务，也不改注册表。
 
 ## 工作原理
 
