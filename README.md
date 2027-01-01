@@ -132,6 +132,8 @@ Modifiers: `Ctrl`/`Control`, `Alt`, `Shift`, `Win`/`Windows`; at least one is re
 
 At startup the daemon checks every binding against the monitor's reported inputs and refuses invalid entries with a clear message. Registration failures (for example, a hotkey already in use by another program) are logged.
 
+The running daemon also tracks each monitor's selected input from its last successful request. A `toggle` uses that tracked state instead of polling VCP 0x60 on every key press: many monitors return a stale value right after an input change, which can make consecutive toggles request the same port and appear stuck. Direct `switch` bindings are absolute. If you change inputs manually through the monitor OSD, press a direct binding once to resynchronise the daemon. DDC writes are logged with their duration, and pressing a direct binding for the already-selected input logs `no change` instead of sending another command. Allow the monitor a few seconds to finish the physical input handshake; briefly losing DDC replies over the inactive PC connection during that time is normal.
+
 To start it automatically when you sign in, run the included helper:
 
 ```powershell

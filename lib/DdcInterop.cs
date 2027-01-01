@@ -485,11 +485,6 @@ namespace DdcSwitch
                 {
                     uint current;
                     if (!tracked.TryGetValue(binding.Monitor, out current)) current = 0;
-                    VcpResult reading = Ddc.ReadVcp(binding.Monitor, 0x60);
-                    if (reading.Ok && (reading.Current == binding.Inputs[0] || reading.Current == binding.Inputs[1]))
-                    {
-                        current = reading.Current;
-                    }
                     if (current == binding.Inputs[0]) target = binding.Inputs[1];
                     else if (current == binding.Inputs[1]) target = binding.Inputs[0];
                     else target = binding.Inputs[0];
@@ -501,6 +496,14 @@ namespace DdcSwitch
                     continue;
                 }
 
+                uint known;
+                if (tracked.TryGetValue(binding.Monitor, out known) && known == target)
+                {
+                    Log("HOTKEY " + binding.Keys + " -> already " + InputName(target) + " (0x" + target.ToString("X2") + "), no change");
+                    continue;
+                }
+
+                var stopwatch = System.Diagnostics.Stopwatch.StartNew();
                 WriteResult result = Ddc.WriteVcp(binding.Monitor, 0x60, target);
                 if (!result.Ok)
                 {
@@ -515,14 +518,15 @@ namespace DdcSwitch
                         Log("Retried DDC write after re-enumerating monitors (first error " + firstError + ").");
                     }
                 }
+                stopwatch.Stop();
                 if (result.Ok)
                 {
                     tracked[binding.Monitor] = target;
-                    Log("HOTKEY " + binding.Keys + " -> SWITCHED monitor " + binding.Monitor + " to " + InputName(target) + " (0x" + target.ToString("X2") + ")");
+                    Log("HOTKEY " + binding.Keys + " -> SWITCHED monitor " + binding.Monitor + " to " + InputName(target) + " (0x" + target.ToString("X2") + ") in " + stopwatch.ElapsedMilliseconds + " ms");
                 }
                 else
                 {
-                    Log("HOTKEY " + binding.Keys + " -> SWITCH FAILED winerr=" + result.Error);
+                    Log("HOTKEY " + binding.Keys + " -> SWITCH FAILED winerr=" + result.Error + " after " + stopwatch.ElapsedMilliseconds + " ms");
                 }
             }
 
